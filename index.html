@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qumu 月額伴走プログラム</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; background: #f5f4f0; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 2rem 1rem; }
+  .deck { max-width: 720px; width: 100%; background: #fff; border-radius: 16px; padding: 2.5rem 2rem; box-shadow: 0 2px 16px rgba(0,0,0,0.07); }
+  .slide { display: none; flex-direction: column; gap: 1.5rem; min-height: 420px; }
+  .slide.active { display: flex; }
+  .tag { font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 99px; display: inline-block; margin-bottom: 8px; }
+  .tag-purple { background: #EEEDFE; color: #3C3489; }
+  .tag-teal { background: #E1F5EE; color: #085041; }
+  .tag-amber { background: #FAEEDA; color: #633806; }
+  .tag-coral { background: #FAECE7; color: #712B13; }
+  h2 { font-size: 18px; font-weight: 500; color: #1a1a1a; }
+  h3 { font-size: 15px; font-weight: 500; color: #1a1a1a; }
+  p { font-size: 15px; color: #555; line-height: 1.7; }
+  .card { background: #fff; border: 0.5px solid #ddd; border-radius: 12px; padding: 1rem 1.25rem; }
+  .card-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+  .card-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+  .accent-left { border-left: 3px solid #AFA9EC; border-radius: 0; background: #f7f7f5; padding: 0.75rem 1rem; }
+  .accent-left-teal { border-left: 3px solid #5DCAA5; border-radius: 0; background: #f7f7f5; padding: 0.75rem 1rem; }
+  .label { font-size: 12px; color: #999; margin-bottom: 4px; }
+  .value { font-size: 22px; font-weight: 500; color: #1a1a1a; }
+  .step { display: flex; align-items: flex-start; gap: 12px; }
+  .step-num { width: 28px; height: 28px; border-radius: 50%; background: #EEEDFE; color: #3C3489; font-size: 13px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .nav { display: flex; align-items: center; justify-content: space-between; margin-top: 1.5rem; padding-top: 1rem; border-top: 0.5px solid #ddd; }
+  .nav-btn { background: transparent; border: 0.5px solid #bbb; border-radius: 8px; padding: 6px 16px; font-size: 13px; cursor: pointer; color: #1a1a1a; font-family: inherit; }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+  .nav-btn:hover:not(:disabled) { background: #f5f4f0; }
+  .dots { display: flex; gap: 6px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: #ccc; transition: background 0.2s; }
+  .dot.active { background: #7F77DD; }
+  .check { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; background: #E1F5EE; color: #085041; font-size: 10px; flex-shrink: 0; }
+  .check-purple { background: #EEEDFE; color: #3C3489; }
+  .gray-check { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; background: #F1EFE8; color: #5F5E5A; font-size: 10px; flex-shrink: 0; }
+  .row { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: #555; line-height: 1.6; }
+  .big-quote { font-size: 18px; font-weight: 500; color: #1a1a1a; line-height: 1.6; padding: 1.25rem 1.5rem; background: #f7f7f5; border-radius: 12px; border-left: 3px solid #7F77DD; }
+  .month-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 0.5px solid #ddd; }
+  .month-badge { width: 48px; font-size: 11px; font-weight: 500; color: #3C3489; text-align: center; }
+  .month-label { flex: 1; font-size: 14px; color: #555; }
+  .month-tag { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: #EEEDFE; color: #3C3489; }
+  .core-badge { background: #EEEDFE; border: 0.5px solid #AFA9EC; border-radius: 12px; padding: 1rem 1.25rem; }
+  .plan-card { border-radius: 12px; padding: 1.25rem; display: flex; flex-direction: column; gap: 12px; border: 0.5px solid #ddd; background: #fff; }
+  .plan-price { font-size: 22px; font-weight: 500; color: #1a1a1a; }
+  .plan-sub { font-size: 13px; color: #999; margin-top: 2px; }
+  .divider { border: none; border-top: 0.5px solid #ddd; }
+  .feature-row { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: #555; line-height: 1.5; padding: 3px 0; }
+  .diff-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 0.5px solid #ddd; font-size: 14px; }
+  .diff-label { width: 120px; color: #999; font-size: 12px; flex-shrink: 0; }
+  .diff-col { flex: 1; color: #555; }
+  .bg-light { background: #f7f7f5; }
+</style>
+</head>
+<body>
+<div class="deck">
+
+  <!-- Slide 0: Cover -->
+  <div class="slide active" id="s0">
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:1.5rem;">
+      <div>
+        <div class="tag tag-purple">ご提案</div>
+        <h2 style="font-size:26px; margin-bottom:8px;">Qumu 月額伴走プログラム</h2>
+        <p style="font-size:16px;">6ヶ月間、一緒にQumuの方向性を見つけていく場をご提案します。</p>
+      </div>
+      <div class="card-grid-3">
+        <div class="card" style="text-align:center;"><div class="label">期間</div><div class="value">6ヶ月</div></div>
+        <div class="card" style="text-align:center;"><div class="label">月額</div><div class="value">¥20,000〜</div></div>
+        <div class="card" style="text-align:center;"><div class="label">MTG</div><div class="value">月1回</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 1: 現状認識 -->
+  <div class="slide" id="s1">
+    <div>
+      <div class="tag tag-purple">現状</div>
+      <h2>Qumuが今いる場所</h2>
+    </div>
+    <div class="core-badge">
+      <div style="font-size:11px; font-weight:500; color:#3C3489; margin-bottom:6px;">コアコンセプト（決定）</div>
+      <div style="font-size:16px; font-weight:500; color:#3C3489;">ダンボール・工作の面白さを伝えるブランド</div>
+    </div>
+    <div class="big-quote">
+      「何をするか」は決まっている。<br>「どう伝えるか・誰に届けるか」を<br>これから一緒に整理していく。
+    </div>
+    <div class="card-grid-2">
+      <div class="card">
+        <h3 style="margin-bottom:8px; font-size:14px; color:#888;">固まっていること</h3>
+        <div class="row" style="margin-bottom:6px;"><span class="check">✓</span>ブランドのコアテーマ</div>
+        <div class="row" style="margin-bottom:6px;"><span class="check">✓</span>商品・実績</div>
+        <div class="row"><span class="check">✓</span>やりたいことへの熱量</div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:8px; font-size:14px; color:#888;">これから整理すること</h3>
+        <div class="row" style="margin-bottom:6px;"><span class="gray-check">→</span>ターゲット・伝え方</div>
+        <div class="row" style="margin-bottom:6px;"><span class="gray-check">→</span>商品・世界観の見せ方</div>
+        <div class="row"><span class="gray-check">→</span>ブランドとしての一貫した軸</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 2: 目的 -->
+  <div class="slide" id="s2">
+    <div>
+      <div class="tag tag-teal">目的</div>
+      <h2>この6ヶ月でめざすこと</h2>
+    </div>
+    <div class="big-quote" style="border-left-color:#1D9E75;">
+      「Qumuって、こういうブランドです」と<br>自信を持って説明できる状態になること。
+    </div>
+    <div class="card">
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div class="row"><span class="check">✓</span>Qumuが何をするブランドか、言葉で伝えられる</div>
+        <div class="row"><span class="check">✓</span>大切にしたいキーワードや価値観が整理されている</div>
+        <div class="row"><span class="check">✓</span>やらないこと・向かわない方向が明確になっている</div>
+        <div class="row"><span class="check">✓</span>次に伸ばすべき方向性が見えている</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 3: 進め方 -->
+  <div class="slide" id="s3">
+    <div>
+      <div class="tag tag-purple">プロセス</div>
+      <h2>月ごとの進め方</h2>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div><h3 style="margin-bottom:4px;">ヒアリング</h3><p style="font-size:14px;">考えていること・やってみたこと・感じていることを自由に話していただきます</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div><h3 style="margin-bottom:4px;">その場での整理・フィードバック</h3><p style="font-size:14px;">話の中から大事なキーワードを拾い上げ、方向性の仮説を一緒に確認します</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div><h3 style="margin-bottom:4px;">議事録・まとめ共有</h3><p style="font-size:14px;">今回の気づき・現時点の方向性・次に考えたいことを簡潔にまとめてお渡しします</p></div>
+      </div>
+    </div>
+    <div class="accent-left-teal">
+      <p style="font-size:14px;">毎回の会話が積み重なることで、Qumuらしさが少しずつ浮かび上がってきます。</p>
+    </div>
+  </div>
+
+  <!-- Slide 4: スケジュール -->
+  <div class="slide" id="s4">
+    <div>
+      <div class="tag tag-amber">スケジュール</div>
+      <h2>6ヶ月の流れ（イメージ）</h2>
+    </div>
+    <div class="card">
+      <div class="month-row">
+        <div class="month-badge">1〜2ヶ月</div>
+        <div class="month-label">現状・アイデアを全部出す。整理は後回しでOK</div>
+        <div class="month-tag">発散</div>
+      </div>
+      <div class="month-row">
+        <div class="month-badge">3〜4ヶ月</div>
+        <div class="month-label">パターンを見つけ、方向性の仮説を立てる</div>
+        <div class="month-tag">整理</div>
+      </div>
+      <div class="month-row" style="border-bottom:none;">
+        <div class="month-badge">5〜6ヶ月</div>
+        <div class="month-label">方向性を言葉にまとめ、次フェーズへの準備</div>
+        <div class="month-tag">収束</div>
+      </div>
+    </div>
+    <p style="font-size:14px;">これはあくまでイメージです。Qumuの状況にあわせて柔軟に進めます。</p>
+  </div>
+
+  <!-- Slide 5: プラン比較 -->
+  <div class="slide" id="s5">
+    <div>
+      <div class="tag tag-purple">プラン</div>
+      <h2>2つのプランをご用意しています</h2>
+    </div>
+    <div class="card-grid-2">
+      <div class="plan-card">
+        <div>
+          <div class="plan-price">¥20,000<span style="font-size:14px; font-weight:400; color:#999;"> / 月（税込）</span></div>
+          <div class="plan-sub">思考整理プラン</div>
+        </div>
+        <hr class="divider">
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <div class="feature-row"><span class="check">✓</span>月1回のMTG（ヒアリング・壁打ち）</div>
+          <div class="feature-row"><span class="check">✓</span>思考の整理・フィードバック</div>
+          <div class="feature-row"><span class="check">✓</span>議事録・まとめ共有</div>
+          <div class="feature-row"><span class="check">✓</span>方向性の軽い整理</div>
+        </div>
+        <div style="font-size:12px; color:#999; padding:8px 10px; background:#f7f7f5; border-radius:8px; margin-top:auto;">月1回のMTGを軸に、じっくり考えを積み上げていく</div>
+      </div>
+      <div class="plan-card">
+        <div>
+          <div class="plan-price">¥30,000<span style="font-size:14px; font-weight:400; color:#999;"> / 月（税込）</span></div>
+          <div class="plan-sub">伴走サポートプラン</div>
+        </div>
+        <hr class="divider">
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <div class="feature-row"><span class="check">✓</span>月1回のMTG（ヒアリング・壁打ち）</div>
+          <div class="feature-row"><span class="check">✓</span>思考の整理・フィードバック</div>
+          <div class="feature-row"><span class="check">✓</span>議事録・まとめ共有</div>
+          <div class="feature-row"><span class="check">✓</span>方向性の軽い整理</div>
+          <div class="feature-row"><span class="check check-purple">＋</span>非同期相談（LINE/Slack・月数回）</div>
+          <div class="feature-row"><span class="check check-purple">＋</span>投稿・商品文・ビジュアルのレビュー</div>
+          <div class="feature-row"><span class="check check-purple">＋</span>キャッチコピー等の言語化サポート</div>
+        </div>
+        <div style="font-size:12px; color:#999; padding:8px 10px; background:#f7f7f5; border-radius:8px; margin-top:auto;">日々動く中での判断や見せ方も、一緒に調整しながら進められる</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 6: プランの違い -->
+  <div class="slide" id="s6">
+    <div>
+      <div class="tag tag-purple">プランの違い</div>
+      <h2>¥20,000 と ¥30,000、何が変わる？</h2>
+    </div>
+    <div class="big-quote">
+      ¥20,000は月1回のMTGを軸に積み上げる。<br>¥30,000は日々の動きにも寄り添える。<br>どちらも、同じゴールをめざします。
+    </div>
+    <div class="card">
+      <div class="diff-row" style="padding-bottom:8px;">
+        <div class="diff-label"></div>
+        <div class="diff-col" style="font-size:12px; font-weight:500; color:#999;">¥20,000</div>
+        <div class="diff-col" style="font-size:12px; font-weight:500; color:#999;">¥30,000</div>
+      </div>
+      <div class="diff-row">
+        <div class="diff-label">月次MTG</div>
+        <div class="diff-col">あり</div>
+        <div class="diff-col">あり</div>
+      </div>
+      <div class="diff-row">
+        <div class="diff-label">相談のタイミング</div>
+        <div class="diff-col">月1回のみ</div>
+        <div class="diff-col">随時（LINE/Slack）</div>
+      </div>
+      <div class="diff-row">
+        <div class="diff-label">アウトプットレビュー</div>
+        <div class="diff-col">なし</div>
+        <div class="diff-col">投稿・文章・ビジュアル</div>
+      </div>
+      <div class="diff-row" style="border-bottom:none;">
+        <div class="diff-label">言語化サポート</div>
+        <div class="diff-col">なし</div>
+        <div class="diff-col">コピー・コンセプト文など</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 7: スコープ -->
+  <div class="slide" id="s7">
+    <div>
+      <div class="tag tag-teal">スコープ</div>
+      <h2>両プランに共通する範囲</h2>
+    </div>
+    <div class="card-grid-2">
+      <div class="card">
+        <h3 style="margin-bottom:10px; font-size:14px;">含まれるもの</h3>
+        <div class="row" style="margin-bottom:8px;"><span class="check">✓</span>月1回のMTG（壁打ち・ヒアリング）</div>
+        <div class="row" style="margin-bottom:8px;"><span class="check">✓</span>思考の整理・フィードバック</div>
+        <div class="row" style="margin-bottom:8px;"><span class="check">✓</span>議事録の作成・共有</div>
+        <div class="row"><span class="check">✓</span>方向性の軽い整理・まとめ</div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:10px; font-size:14px;">別途ご相談</h3>
+        <div class="row" style="margin-bottom:8px;"><span class="gray-check">—</span>ビジュアル制作</div>
+        <div class="row" style="margin-bottom:8px;"><span class="gray-check">—</span>商品デザイン</div>
+        <div class="row" style="margin-bottom:8px;"><span class="gray-check">—</span>撮影・クリエイティブ制作</div>
+        <div class="row"><span class="gray-check">—</span>ブランドガイドライン</div>
+      </div>
+    </div>
+    <div class="card-grid-2">
+      <div class="card" style="text-align:center; background:#f7f7f5;">
+        <div class="label">思考整理プラン</div>
+        <div style="font-size:20px; font-weight:500; color:#1a1a1a; margin-top:4px;">¥20,000<span style="font-size:13px; font-weight:400; color:#999;"> / 月（税込）</span></div>
+      </div>
+      <div class="card" style="text-align:center; background:#f7f7f5;">
+        <div class="label">伴走サポートプラン</div>
+        <div style="font-size:20px; font-weight:500; color:#1a1a1a; margin-top:4px;">¥30,000<span style="font-size:13px; font-weight:400; color:#999;"> / 月（税込）</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 8: 最終成果物 -->
+  <div class="slide" id="s8">
+    <div>
+      <div class="tag tag-coral">アウトプット</div>
+      <h2>6ヶ月後にお渡しするもの</h2>
+    </div>
+    <div class="card" style="border-left: 3px solid #F0997B; border-radius:0 12px 12px 0;">
+      <h3 style="margin-bottom:4px;">Qumu 方向性整理シート</h3>
+      <p style="font-size:13px;">A4 2〜3枚程度のシンプルなまとめ</p>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <div class="row"><span class="check" style="background:#FAECE7;color:#712B13;">→</span>Qumuが目指していること（現時点の定義）</div>
+      <div class="row"><span class="check" style="background:#FAECE7;color:#712B13;">→</span>大切にしたいキーワード・価値</div>
+      <div class="row"><span class="check" style="background:#FAECE7;color:#712B13;">→</span>向かわない方向（方向性の絞り込み）</div>
+      <div class="row"><span class="check" style="background:#FAECE7;color:#712B13;">→</span>有望な可能性・これから伸ばせること</div>
+      <div class="row"><span class="check" style="background:#FAECE7;color:#712B13;">→</span>残った問いと、次のステップ</div>
+    </div>
+    <div class="accent-left">
+      <p style="font-size:14px;">このシートを土台に、次のブランディングフェーズ（言葉・ビジュアル設計）へ自然に移行できます。</p>
+    </div>
+  </div>
+
+  <!-- Slide 9: まとめ -->
+  <div class="slide" id="s9">
+    <div>
+      <div class="tag tag-purple">まとめ</div>
+      <h2>この提案の一言</h2>
+    </div>
+    <div class="big-quote">
+      最初の半年は、考えていることや実際の動きを<br>一緒に整理しながら、Qumuの方向性を<br>少しずつ見つけていく時間にできればと思います。
+    </div>
+    <div class="card-grid-2">
+      <div class="card" style="background:#f7f7f5;">
+        <div class="label">思考整理プラン</div>
+        <div class="value" style="font-size:18px; margin-top:4px;">¥20,000 / 月</div>
+        <p style="font-size:13px; margin-top:6px; color:#999;">月1回のMTGで積み上げる</p>
+      </div>
+      <div class="card" style="background:#f7f7f5;">
+        <div class="label">伴走サポートプラン</div>
+        <div class="value" style="font-size:18px; margin-top:4px;">¥30,000 / 月</div>
+        <p style="font-size:13px; margin-top:6px; color:#999;">動きながら一緒に調整</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <div class="nav">
+    <button class="nav-btn" id="prev" onclick="navigate(-1)" disabled>← 前へ</button>
+    <div class="dots" id="dots"></div>
+    <button class="nav-btn" id="next" onclick="navigate(1)">次へ →</button>
+  </div>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const dotsEl = document.getElementById('dots');
+  let cur = 0;
+  slides.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    dotsEl.appendChild(d);
+  });
+  function navigate(dir) {
+    slides[cur].classList.remove('active');
+    dotsEl.children[cur].classList.remove('active');
+    cur = Math.max(0, Math.min(slides.length - 1, cur + dir));
+    slides[cur].classList.add('active');
+    dotsEl.children[cur].classList.add('active');
+    document.getElementById('prev').disabled = cur === 0;
+    document.getElementById('next').disabled = cur === slides.length - 1;
+  }
+</script>
+</div>
+</body>
+</html>
